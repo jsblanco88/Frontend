@@ -1,0 +1,198 @@
+<section class="user-restores" aria-labelledby="user-restores-title">
+  <div class="user-restores__header">
+    <div>
+      <p class="user-restores__eyebrow">Administración</p>
+      <h1 id="user-restores-title">Restaurar usuarios</h1>
+      <p class="user-restores__description">Gestiona los usuarios que fueron desactivados.</p>
+    </div>
+    <a class="user-restores__back" href="/users">Volver a usuarios</a>
+  </div>
+
+  <% if (!users || users.length === 0) { %>
+    <div class="user-restores__empty">
+      <h2>No hay usuarios para restaurar</h2>
+      <p>Los usuarios desactivados aparecerán en esta lista.</p>
+    </div>
+  <% } else { %>
+    <div class="user-restores__table-wrapper">
+      <table class="user-restores__table">
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Correo</th>
+            <th>Fecha de desactivación</th>
+            <th><span class="sr-only">Acción</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% users.forEach((user) => { %>
+            <tr>
+              <td>
+                <div class="user-restores__user">
+                  <span class="user-restores__avatar" aria-hidden="true">
+                    <%= (user.name || user.username || "U").charAt(0).toUpperCase() %>
+                  </span>
+                  <strong><%= user.name || user.username %></strong>
+                </div>
+              </td>
+              <td><%= user.email || "Sin correo" %></td>
+              <td><%= user.deletedAt || "No disponible" %></td>
+              <td class="user-restores__action">
+                <form action="/users/<%= user.id %>/restore" method="post">
+                  <button class="user-restores__restore" type="submit">Restaurar</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<style>
+  .user-restores {
+    width: min(1100px, calc(100% - 32px));
+    margin: 40px auto;
+    color: #17221f;
+  }
+
+  .user-restores__header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+
+  .user-restores__eyebrow {
+    margin: 0 0 8px;
+    color: #c9442c;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .user-restores h1,
+  .user-restores h2 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+  }
+
+  .user-restores h1 {
+    font-size: 2.4rem;
+  }
+
+  .user-restores__description,
+  .user-restores__empty p {
+    margin: 8px 0 0;
+    color: #68736e;
+  }
+
+  .user-restores__back {
+    color: #c9442c;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .user-restores__back:hover {
+    text-decoration: underline;
+  }
+
+  .user-restores__table-wrapper,
+  .user-restores__empty {
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid #dce4df;
+    border-radius: 12px;
+    box-shadow: 0 12px 35px rgba(29, 54, 44, 0.08);
+  }
+
+  .user-restores__table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .user-restores__table th,
+  .user-restores__table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid #edf1ee;
+  }
+
+  .user-restores__table th {
+    color: #68736e;
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .user-restores__table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .user-restores__user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .user-restores__avatar {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    color: #234a3d;
+    font-weight: 700;
+    background: #d9eee4;
+    border-radius: 50%;
+  }
+
+  .user-restores__action {
+    text-align: right;
+  }
+
+  .user-restores__restore {
+    padding: 9px 14px;
+    color: #fff;
+    font-weight: 700;
+    background: #e85d3f;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .user-restores__restore:hover {
+    background: #c9442c;
+  }
+
+  .user-restores__empty {
+    padding: 48px 24px;
+    text-align: center;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 680px) {
+    .user-restores__header {
+      align-items: start;
+      flex-direction: column;
+    }
+
+    .user-restores h1 {
+      font-size: 2rem;
+    }
+  }
+</style>

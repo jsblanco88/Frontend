@@ -1,0 +1,273 @@
+<section class="user-management" aria-labelledby="user-management-title">
+  <header class="management-header">
+    <div>
+      <p class="management-kicker">Administración</p>
+      <h1 id="user-management-title">Gestión de usuarios</h1>
+      <p class="management-subtitle">Activa, desactiva o elimina cuentas del sistema.</p>
+    </div>
+    <a class="management-back" href="/users">Ver usuarios</a>
+  </header>
+
+  <div class="management-list-panel">
+    <div class="list-header">
+      <div>
+        <h2>Usuarios registrados</h2>
+        <p id="user-count">Cargando usuarios...</p>
+      </div>
+      <button class="refresh-button" id="refresh-users" type="button">Actualizar</button>
+    </div>
+    <div class="management-list" id="management-list" aria-live="polite">
+      <p class="list-loading">Cargando usuarios...</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .user-management {
+    width: min(1120px, calc(100% - 32px));
+    margin: 42px auto;
+    color: #17221f;
+  }
+
+  .management-header,
+  .list-header,
+  .form-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .management-header {
+    align-items: end;
+    margin-bottom: 30px;
+  }
+
+  .management-kicker {
+    margin: 0 0 9px;
+    color: #c9442c;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .user-management h1,
+  .user-management h2 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+  }
+
+  .user-management h1 {
+    font-size: clamp(2.1rem, 4vw, 3rem);
+  }
+
+  .user-management h2 {
+    font-size: 1.35rem;
+  }
+
+  .management-subtitle,
+  .list-header p {
+    margin: 8px 0 0;
+    color: #68736e;
+  }
+
+  .management-back {
+    color: #c9442c;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .management-list-panel {
+    padding: 26px;
+    background: #fff;
+    border: 1px solid #dce4df;
+    border-radius: 14px;
+    box-shadow: 0 12px 35px rgba(29, 54, 44, 0.08);
+  }
+
+  .refresh-button {
+    padding: 7px 10px;
+    color: #c9442c;
+    font-size: 0.76rem;
+    font-weight: 700;
+    background: transparent;
+    border: 1px solid #e85d3f;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  .list-header {
+    margin-bottom: 18px;
+  }
+
+  .list-header p {
+    font-size: 0.78rem;
+  }
+
+  .management-list {
+    display: grid;
+    gap: 9px;
+  }
+
+  .management-user {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 13px;
+    padding: 12px;
+    border: 1px solid #edf1ee;
+    border-radius: 9px;
+  }
+
+  .management-user:hover {
+    border-color: #b9d5c6;
+  }
+
+  .management-avatar {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    color: #234a3d;
+    font-weight: 700;
+    background: #d9eee4;
+    border-radius: 50%;
+  }
+
+  .management-user-info {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+  }
+
+  .management-user-info span {
+    overflow: hidden;
+    color: #68736e;
+    font-size: 0.78rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .management-actions {
+    display: flex;
+    gap: 7px;
+  }
+
+  .management-actions button {
+    padding: 7px 9px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    border: 1px solid #dce4df;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .status-user {
+    color: #234a3d;
+    background: #eaf5ee;
+  }
+
+  .delete-user {
+    color: #a33d2a;
+    background: #fff1ed;
+  }
+
+  .list-loading,
+  .list-empty {
+    padding: 34px 12px;
+    color: #68736e;
+    text-align: center;
+  }
+
+  @media (max-width: 540px) {
+    .user-management {
+      width: min(100% - 24px, 520px);
+      margin: 18px auto;
+    }
+
+    .management-header {
+      align-items: start;
+      flex-direction: column;
+    }
+
+    .management-list-panel {
+      padding: 20px;
+    }
+
+    .management-user {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .management-actions {
+      grid-column: 2;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const apiUrl = window.APP_CONFIG?.API_SERVER || "http://127.0.0.1:9100";
+    const list = document.querySelector("#management-list");
+    const count = document.querySelector("#user-count");
+
+    const request = async (path, options = {}) => {
+      const response = await axios({
+        url: `${apiUrl}/api/users${path}`,
+        ...options,
+      });
+      return response.data;
+    };
+
+    const renderUsers = (users) => {
+      count.textContent = `${users.length} usuarios registrados`;
+      if (!users.length) {
+        list.innerHTML = '<p class="list-empty">No hay usuarios registrados.</p>';
+        return;
+      }
+
+      list.innerHTML = users.map((user) => `
+        <article class="management-user">
+          <span class="management-avatar" aria-hidden="true">${user.nombre.charAt(0).toUpperCase()}</span>
+          <div class="management-user-info">
+            <strong>${user.nombre}</strong>
+            <span>${user.mail}</span>
+          </div>
+          <div class="management-actions">
+            <button class="status-user" type="button" data-action="status" data-id="${user.id}" data-active="${user.is_actived}">${user.is_actived ? "Desactivar" : "Activar"}</button>
+            <button class="delete-user" type="button" data-action="delete" data-id="${user.id}">Eliminar</button>
+          </div>
+        </article>
+      `).join("");
+
+      list.querySelectorAll("[data-action='status'], [data-action='delete']").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const isDelete = button.dataset.action === "delete";
+          const isActive = button.dataset.active === "true";
+          const action = isDelete ? "eliminar" : isActive ? "desactivar" : "activar";
+          if (!window.confirm(`¿Quieres ${action} este usuario?`)) return;
+          try {
+            const path = isDelete ? `/${button.dataset.id}` : `/${button.dataset.id}/${isActive ? "deactivate" : "reactivate"}`;
+            await request(path, { method: isDelete ? "DELETE" : "PATCH" });
+            await loadUsers();
+          } catch (error) {
+            list.insertAdjacentHTML("afterbegin", `<p class="list-empty">${error.message}</p>`);
+          }
+        });
+      });
+    };
+
+    const loadUsers = async () => {
+      list.innerHTML = '<p class="list-loading">Cargando usuarios...</p>';
+      try {
+        renderUsers(await request(""));
+      } catch (error) {
+        list.innerHTML = `<p class="list-empty">${error.message}</p>`;
+      }
+    };
+
+    document.querySelector("#refresh-users").addEventListener("click", loadUsers);
+    loadUsers();
+  })();
+</script>

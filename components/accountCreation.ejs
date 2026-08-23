@@ -1,0 +1,215 @@
+<section class="account-page" aria-labelledby="account-title">
+  <div class="account-card">
+    <p class="account-kicker">Nexo</p>
+    <h1 id="account-title">Crear cuenta</h1>
+    <p class="account-subtitle">Registra tus datos para comenzar.</p>
+
+    <form class="account-form" id="account-form" novalidate>
+      <label class="account-field">
+        <span>Nombre completo</span>
+        <input id="account-name" type="text" placeholder="Tu nombre" autocomplete="name" required />
+      </label>
+      <label class="account-field">
+        <span>Correo electrónico</span>
+        <input id="account-mail" type="email" placeholder="tu@correo.com" autocomplete="email" required />
+      </label>
+      <label class="account-field">
+        <span>Contraseña</span>
+        <input id="account-password" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" minlength="6" required />
+      </label>
+      <label class="account-field">
+        <span>Confirmar contraseña</span>
+        <input id="account-confirm-password" type="password" placeholder="Repite tu contraseña" autocomplete="new-password" minlength="6" required />
+      </label>
+      <button class="account-submit" type="submit">Crear cuenta</button>
+      <p class="account-message" id="account-message" role="status" aria-live="polite"></p>
+    </form>
+
+    <p class="account-login">¿Ya tienes una cuenta? <a href="/">Iniciar sesión</a></p>
+  </div>
+</section>
+
+<style>
+  .account-page {
+    display: grid;
+    min-height: 100vh;
+    padding: 24px;
+    place-items: center;
+    color: #17221f;
+  }
+
+  .account-card {
+    width: min(430px, 100%);
+    padding: 42px;
+    background: #fff;
+    border: 1px solid #dce4df;
+    border-radius: 16px;
+    box-shadow: 0 24px 70px rgba(29, 54, 44, 0.12);
+  }
+
+  .account-kicker {
+    margin: 0 0 12px;
+    color: #c9442c;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .account-card h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.6rem;
+    font-weight: 400;
+  }
+
+  .account-subtitle {
+    margin: 10px 0 30px;
+    color: #68736e;
+    line-height: 1.5;
+  }
+
+  .account-field {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 17px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .account-field input {
+    width: 100%;
+    height: 48px;
+    padding: 0 13px;
+    color: #17221f;
+    background: #fbfdfb;
+    border: 1px solid #dce4df;
+    border-radius: 8px;
+    outline: none;
+  }
+
+  .account-field input:focus {
+    border-color: #e85d3f;
+    box-shadow: 0 0 0 3px rgba(232, 93, 63, 0.13);
+  }
+
+  .account-submit {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 5px;
+    color: #fff;
+    font-weight: 700;
+    background: #e85d3f;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .account-submit:hover {
+    background: #c9442c;
+  }
+
+  .account-submit:disabled {
+    cursor: wait;
+    opacity: 0.7;
+  }
+
+  .account-message {
+    min-height: 20px;
+    margin: 12px 0 0;
+    color: #c9442c;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .account-message.success {
+    color: #28704e;
+  }
+
+  .account-login {
+    margin: 24px 0 0;
+    color: #68736e;
+    font-size: 0.86rem;
+    text-align: center;
+  }
+
+  .account-login a {
+    color: #c9442c;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .account-login a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 480px) {
+    .account-page {
+      padding: 12px;
+    }
+
+    .account-card {
+      padding: 30px 22px;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const apiUrl = window.APP_CONFIG?.API_SERVER || "http://127.0.0.1:9100";
+    const form = document.querySelector("#account-form");
+    const nameInput = document.querySelector("#account-name");
+    const mailInput = document.querySelector("#account-mail");
+    const passwordInput = document.querySelector("#account-password");
+    const confirmInput = document.querySelector("#account-confirm-password");
+    const submitButton = document.querySelector(".account-submit");
+    const message = document.querySelector("#account-message");
+
+    const setMessage = (text, success = false) => {
+      message.textContent = text;
+      message.classList.toggle("success", success);
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      setMessage("");
+
+      if (!form.checkValidity()) {
+        setMessage("Completa todos los campos correctamente.");
+        return;
+      }
+
+      if (passwordInput.value !== confirmInput.value) {
+        confirmInput.focus();
+        setMessage("Las contraseñas no coinciden.");
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = "Creando cuenta...";
+
+      try {
+        const response = await axios.post(`${apiUrl}/api/users`, {
+          nombre: nameInput.value.trim(),
+          mail: mailInput.value.trim(),
+          password: passwordInput.value,
+          rol: "user",
+        });
+
+        if (!response.data) {
+          throw new Error("No se pudo crear la cuenta.");
+        }
+
+        form.reset();
+        setMessage("Cuenta creada correctamente. Ya puedes iniciar sesión.", true);
+      } catch (error) {
+        setMessage(error.response?.data?.message || (error.request && !error.response)
+          ? "No se pudo conectar con la API."
+          : error.message);
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Crear cuenta";
+      }
+    });
+  })();
+</script>
